@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Little Lessons</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="index.html"><span class="logo-mark">⭐</span> Little Lessons</a>
+    <a class="grownups-link" href="grown-ups.html">For grown-ups</a>
+  </header>
+
+  <main>
+    <h1>Hi! Which grade are you in?</h1>
+    <p class="lead">Tap your grade to find your videos.</p>
+    <!-- The four grade cards are added here by the script below -->
+    <div class="grade-grid" id="grades"></div>
+  </main>
+
+  <footer>Student prototype · test videos only</footer>
+
+  <script src="js/catalog.js"></script>
+  <script>
+    // Make one big card for each grade (FR1: browse by grade)
+    const box = document.getElementById("grades");
+    for (const g of GRADES) {
+      const card = document.createElement("a");
+      card.className = "grade-card bg-" + g.color;
+      card.href = "grade.html?grade=" + g.number;
+      card.innerHTML =
+        '<span class="emoji">' + g.emoji + '</span>' +
+        '<div><div class="label">Grade</div><div class="number">' + g.number + '</div></div>';
+      box.appendChild(card);
+    }
+  </script>
+</body>
+</html>

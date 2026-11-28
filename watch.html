@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Little Lessons · Watch</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="index.html"><span class="logo-mark">⭐</span> Little Lessons</a>
+    <a class="grownups-link" href="grown-ups.html">For grown-ups</a>
+  </header>
+
+  <main class="watch-layout">
+    <div><a class="back" id="back" href="index.html">← Back</a></div>
+    <h1 id="title" style="margin:0">Lesson</h1>
+
+    <!-- "Continue where you stopped" (FR2) -->
+    <div class="resume" id="resume" hidden>
+      <span id="resume-text">You stopped at 0:00.</span>
+      <button class="ctrl primary" id="resume-btn">Continue</button>
+    </div>
+
+    <!-- The video player -->
+    <div class="player" id="player">
+      <video id="video" playsinline crossorigin="anonymous"></video>
+      <span class="quality-badge" id="badge">—</span>
+      <div class="spinner" id="spinner" hidden></div>
+      <button class="big-play" id="big-play" aria-label="Play">▶</button>
+    </div>
+
+    <!-- Big, simple buttons for children (FR2, NFR2) -->
+    <div class="controls">
+      <button class="ctrl primary" id="play-btn">▶ Play</button>
+      <div class="timeline">
+        <span id="time-now">0:00</span>
+        <div class="track" id="track" aria-label="Video position">
+          <div class="buffered" id="bar-buffered"></div>
+          <div class="played" id="bar-played"></div>
+        </div>
+        <span id="time-total">0:00</span>
+      </div>
+      <button class="ctrl" id="cc-btn" aria-pressed="true">CC Subtitles</button>
+      <button class="ctrl" id="fs-btn" aria-label="Full screen">⛶</button>
+    </div>
+
+    <!-- Friendly message when the internet is slow (audio first) -->
+    <div class="friendly-note" id="note" hidden>🐢 The internet is slow, so the picture is simpler now. You can still hear everything!</div>
+
+    <!-- "How it works": shows how the video is compressed and sent -->
+    <section class="panel" id="panel">
+      <h2>⚙️ How it works</h2>
+      <p class="hint">Each video is stored in 3 compressed versions. The player downloads it in 4-second pieces
+         and picks the version that fits the network speed.</p>
+
+      <h3>Simulate a network</h3>
+      <div class="net-buttons" id="net-buttons"></div>
+
+      <h3>Right now</h3>
+      <div class="stats">
+        <div class="stat"><div class="k">Quality</div><div class="v" id="s-quality">—</div></div>
+        <div class="stat"><div class="k">Bitrate (picture + sound)</div><div class="v" id="s-bitrate">—</div></div>
+        <div class="stat"><div class="k">Network speed (measured)</div><div class="v" id="s-bw">—</div></div>
+        <div class="stat"><div class="k">Buffer ahead</div><div class="v" id="s-buffer">—</div></div>
+        <div class="stat"><div class="k">Start-up time</div><div class="v" id="s-startup">—</div></div>
+        <div class="stat"><div class="k">Stalls (rebuffering)</div><div class="v" id="s-stalls">0</div></div>
+        <div class="stat"><div class="k">Quality switches</div><div class="v" id="s-switches">0</div></div>
+        <div class="stat"><div class="k">Data downloaded</div><div class="v" id="s-data">0 MB</div></div>
+      </div>
+
+      <h3>The 3 versions (H.264 video + AAC audio)</h3>
+      <div class="ladder" id="ladder"></div>
+      <div class="audio-note">🔊 Audio is AAC at 64 kbit/s in every version, so the voice never gets worse.</div>
+
+      <h3>Quality over time</h3>
+      <canvas id="chart" width="1100" height="120"></canvas>
+
+      <h3>What the player is doing</h3>
+      <div class="log" id="log"></div>
+    </section>
+  </main>
+
+  <footer>Student prototype · test videos only</footer>
+
+  <!-- hls.js: an open-source library that plays HLS adaptive streams in the browser -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/player.js"></script>
+</body>
+</html>

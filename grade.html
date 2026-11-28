@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Little Lessons · Grade</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="index.html"><span class="logo-mark">⭐</span> Little Lessons</a>
+    <a class="grownups-link" href="grown-ups.html">For grown-ups</a>
+  </header>
+
+  <main>
+    <a class="back" href="index.html">← All grades</a>
+    <h1 id="heading">Grade</h1>
+    <p class="lead">Pick a subject, then tap a video.</p>
+    <!-- One section per subject is added here by the script below -->
+    <div id="subjects"></div>
+  </main>
+
+  <footer>Student prototype · test videos only</footer>
+
+  <script src="js/catalog.js"></script>
+  <script src="js/settings.js"></script>
+  <script>
+    // Which grade? It is written in the address, e.g. grade.html?grade=2
+    const grade = Number(new URLSearchParams(location.search).get("grade")) || 1;
+    document.getElementById("heading").textContent = "Grade " + grade;
+    document.title = "Little Lessons · Grade " + grade;
+
+    const box = document.getElementById("subjects");
+
+    // FR1: browse by grade AND subject
+    for (const subject of SUBJECTS) {
+      const title = document.createElement("h2");
+      title.textContent = subject.emoji + " " + subject.name;
+      box.appendChild(title);
+
+      const row = document.createElement("div");
+      row.className = "lesson-row";
+      box.appendChild(row);
+
+      const lessons = LESSONS.filter(l => l.grade === grade && l.subject === subject.name);
+
+      if (lessons.length === 0) {
+        row.innerHTML = '<div class="coming-soon">New videos coming soon!</div>';
+        continue;
+      }
+
+      for (const lesson of lessons) {
+        const watched = loadProgress(lesson.id);
+        const card = document.createElement("a");
+        card.className = "lesson-card";
+        card.href = "watch.html?id=" + lesson.id;
+        card.innerHTML =
+          '<div class="thumb">' +
+            '<img src="' + lessonFolder(lesson) + 'thumb.jpg" alt="" loading="lazy">' +
+            '<span class="play-badge">▶</span>' +
+            '<span class="length">' + lesson.length + '</span>' +
+          '</div>' +
+          '<div class="info">' +
+            '<div class="title">' + lesson.title + '</div>' +
+            (watched > 0 ? '<div class="continue">Continue watching</div>' : '') +
+          '</div>';
+        row.appendChild(card);
+      }
+    }
+  </script>
+</body>
+</html>
