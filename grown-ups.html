@@ -3,62 +3,59 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Little Lessons · For grown-ups</title>
+  <title>Little Lessons · For parents and teachers</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header class="topbar">
-    <a class="logo" href="index.html"><span class="logo-mark">⭐</span> Little Lessons</a>
-  </header>
-
-  <main>
-    <a class="back" href="index.html">← Back to the videos</a>
+  <main class="narrow">
     <h1>For parents and teachers</h1>
 
-    <!-- Step 1: a small question so children don't change the settings by accident -->
-    <section class="card gate" id="gate">
+    <!-- A small question so children don't change the settings by accident -->
+    <section class="panel" id="gate">
       <h2>Grown-ups only</h2>
       <p>What is 7 + 6?</p>
-      <form id="gate-form">
+      <form id="gate-form" class="gate">
         <input type="number" id="answer" aria-label="Answer">
         <button class="btn" type="submit">Open settings</button>
       </form>
-      <p id="gate-msg" class="saved"></p>
+      <p id="gate-msg" class="muted"></p>
     </section>
 
-    <!-- Step 2: the settings (hidden until the answer is right) -->
     <div id="settings" hidden>
-      <section class="card">
-        <h2>Video quality</h2>
-        <p>Videos change quality by themselves to avoid stopping. The sound stays clear at every level.
-           You can set a top limit to use less mobile data.</p>
+      <section class="panel">
+        <h2>Video quality and data</h2>
+        <p class="muted">Videos change quality by themselves so they don't stop on a slow connection.
+          The sound stays clear at every quality. You can set a top limit to use less mobile data.</p>
         <label class="option"><input type="radio" name="maxQuality" value="auto">
-          <span>Automatic <small>Best quality the internet allows (recommended)</small></span></label>
+          <span>Automatic <small>Best quality the connection allows (recommended) · up to about 15 MB per minute</small></span></label>
         <label class="option"><input type="radio" name="maxQuality" value="480">
-          <span>Up to 480p <small>Uses about half the data</small></span></label>
+          <span>Up to 480p <small>About half the data · up to about 7 MB per minute</small></span></label>
         <label class="option"><input type="radio" name="maxQuality" value="360">
-          <span>Up to 360p · data saver <small>Uses about a quarter of the data; text in videos stays readable</small></span></label>
+          <span>Up to 360p · data saver <small>About a quarter of the data · up to about 4 MB per minute; text in videos stays readable</small></span></label>
       </section>
 
-      <section class="card">
-        <h2>Watching</h2>
+      <section class="panel">
+        <h2>Subtitles</h2>
         <label class="option"><input type="checkbox" id="subtitles">
           <span>Subtitles on when a video starts <small>Helps children follow along and read the words</small></span></label>
-        <label class="option"><input type="checkbox" id="showPanel">
-          <span>Show the “How it works” panel <small>Shows quality, network speed and buffer under each video</small></span></label>
       </section>
 
+      <section class="panel">
+        <h2>Privacy</h2>
+        <p class="muted">We don't ask for names or accounts. These settings and the “continue watching” list are saved only in this browser.</p>
+      </section>
       <p class="saved" id="saved-msg"></p>
     </div>
   </main>
 
-  <footer>Settings are saved in this browser only.</footer>
-
+  <script src="js/catalog.js"></script>
   <script src="js/settings.js"></script>
+  <script src="js/layout.js"></script>
   <script>
+    renderHeader();
+    renderFooter();
     const settings = loadSettings();
 
-    // Check the answer to the grown-ups question
     document.getElementById("gate-form").addEventListener("submit", function (event) {
       event.preventDefault();
       if (Number(document.getElementById("answer").value) === 13) {
@@ -69,16 +66,12 @@
       }
     });
 
-    // Show the saved choices
     document.querySelector('input[name="maxQuality"][value="' + settings.maxQuality + '"]').checked = true;
     document.getElementById("subtitles").checked = settings.subtitles;
-    document.getElementById("showPanel").checked = settings.showPanel;
 
-    // Save every time something changes
     document.getElementById("settings").addEventListener("change", function () {
       settings.maxQuality = document.querySelector('input[name="maxQuality"]:checked').value;
       settings.subtitles = document.getElementById("subtitles").checked;
-      settings.showPanel = document.getElementById("showPanel").checked;
       saveSettings(settings);
       document.getElementById("saved-msg").textContent = "✓ Saved";
     });

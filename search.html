@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Little Lessons · Search</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <div class="page-head"><h1 id="heading">Search</h1></div>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty" hidden>No videos found. Try another word!</p>
+  </main>
+
+  <script src="js/catalog.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    renderHeader();
+    renderFooter();
+
+    // Look for the words in the title, description, and subject name
+    const q = (new URLSearchParams(location.search).get("q") || "").trim().toLowerCase();
+    document.getElementById("heading").textContent = q ? "Results for “" + q + "”" : "Search";
+    const found = LESSONS.filter(function (l) {
+      const text = (l.title + " " + l.description + " " + subjectById(l.subject).name).toLowerCase();
+      return q && text.includes(q);
+    });
+    found.forEach(l => document.getElementById("grid").appendChild(lessonCard(l)));
+    document.getElementById("empty").hidden = found.length > 0;
+  </script>
+</body>
+</html>

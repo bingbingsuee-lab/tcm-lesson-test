@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Little Lessons · Subject</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <div class="page-head" id="head"></div>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty" hidden>No videos for this year yet. Try “All” years at the top.</p>
+  </main>
+
+  <script src="js/catalog.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    renderHeader();
+    renderFooter();
+
+    // Which subject? From the address, e.g. subject.html?s=math
+    const subject = subjectById(new URLSearchParams(location.search).get("s")) || SUBJECTS[0];
+    document.title = "Little Lessons · " + subject.name;
+    document.getElementById("head").innerHTML =
+      '<span class="subject-icon big" style="background:' + subject.color + '">' + subject.icon + '</span>' +
+      '<div><h1>' + subject.name + '</h1><p class="muted">' + (loadYear() ? "Year " + loadYear() : "All years") + '</p></div>';
+
+    const list = lessonsForYear().filter(l => l.subject === subject.id);
+    list.forEach(l => document.getElementById("grid").appendChild(lessonCard(l)));
+    document.getElementById("empty").hidden = list.length > 0;
+  </script>
+</body>
+</html>

@@ -1,10 +1,9 @@
-// settings.js — the choices parents and teachers make on the Grown-ups page.
-// They are saved in this browser only (localStorage), nothing is sent anywhere.
+// settings.js — choices made by parents/teachers, and where each child stopped watching.
+// Everything is saved in this browser only (localStorage). Nothing is sent to a server.
 
 const DEFAULT_SETTINGS = {
-  maxQuality: "auto",   // "auto", "480", or "360" (data saver)
+  maxQuality: "auto",   // "auto", "480" or "360" (data saver)
   subtitles: true,      // subtitles on when a video starts
-  showPanel: true,      // show the "How it works" panel under the video
 };
 
 function loadSettings() {
@@ -17,16 +16,17 @@ function loadSettings() {
 }
 
 function saveSettings(settings) {
-  try {
-    localStorage.setItem("ll-settings", JSON.stringify(settings));
-  } catch (e) { /* storage blocked: settings last until the page closes */ }
+  try { localStorage.setItem("ll-settings", JSON.stringify(settings)); } catch (e) {}
 }
 
-// Remember where a child stopped watching, so the video can continue there (FR2)
+// Progress = { time: seconds watched, duration: video length }  (FR2: continue where you stopped)
 function loadProgress(id) {
-  try { return parseFloat(localStorage.getItem("ll-progress-" + id)) || 0; } catch (e) { return 0; }
+  try { return JSON.parse(localStorage.getItem("ll-progress-" + id)) || null; } catch (e) { return null; }
 }
 
-function saveProgress(id, seconds) {
-  try { localStorage.setItem("ll-progress-" + id, String(Math.floor(seconds))); } catch (e) {}
+function saveProgress(id, time, duration) {
+  try {
+    if (time < 3 || time > duration - 3) localStorage.removeItem("ll-progress-" + id);   // not started, or finished
+    else localStorage.setItem("ll-progress-" + id, JSON.stringify({ time: Math.floor(time), duration: duration }));
+  } catch (e) {}
 }

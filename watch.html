@@ -7,86 +7,86 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header class="topbar">
-    <a class="logo" href="index.html"><span class="logo-mark">⭐</span> Little Lessons</a>
-    <a class="grownups-link" href="grown-ups.html">For grown-ups</a>
-  </header>
+  <main class="watch">
+    <div class="watch-main">
 
-  <main class="watch-layout">
-    <div><a class="back" id="back" href="index.html">← Back</a></div>
-    <h1 id="title" style="margin:0">Lesson</h1>
+      <!-- ===== The video player ===== -->
+      <div class="player" id="player">
+        <video id="video" playsinline></video>
 
-    <!-- "Continue where you stopped" (FR2) -->
-    <div class="resume" id="resume" hidden>
-      <span id="resume-text">You stopped at 0:00.</span>
-      <button class="ctrl primary" id="resume-btn">Continue</button>
-    </div>
+        <div class="spinner" id="spinner" hidden></div>
+        <button class="big-play" id="big-play" aria-label="Play">▶</button>
+        <div class="toast" id="toast" hidden></div>
 
-    <!-- The video player -->
-    <div class="player" id="player">
-      <video id="video" playsinline crossorigin="anonymous"></video>
-      <span class="quality-badge" id="badge">—</span>
-      <div class="spinner" id="spinner" hidden></div>
-      <button class="big-play" id="big-play" aria-label="Play">▶</button>
-    </div>
-
-    <!-- Big, simple buttons for children (FR2, NFR2) -->
-    <div class="controls">
-      <button class="ctrl primary" id="play-btn">▶ Play</button>
-      <div class="timeline">
-        <span id="time-now">0:00</span>
-        <div class="track" id="track" aria-label="Video position">
-          <div class="buffered" id="bar-buffered"></div>
-          <div class="played" id="bar-played"></div>
+        <!-- "Stats for nerds": hidden technical overlay, opened from the settings menu -->
+        <div class="stats" id="stats" hidden>
+          <button class="stats-close" id="stats-close" aria-label="Close stats">×</button>
+          <table id="stats-table"></table>
+          <canvas id="stats-chart" width="420" height="70"></canvas>
+          <div class="stats-legend"><span class="lg-q">■ quality</span> <span class="lg-b">■ buffer</span> <span class="lg-s">■ stall</span></div>
         </div>
-        <span id="time-total">0:00</span>
+
+        <!-- Settings menu (gear button) -->
+        <div class="menu" id="menu" hidden></div>
+
+        <!-- Control bar -->
+        <div class="controls" id="controls">
+          <div class="track" id="track" aria-label="Video position">
+            <div class="buffered" id="bar-buffered"></div>
+            <div class="played" id="bar-played"></div>
+          </div>
+          <div class="buttons">
+            <button class="cbtn" id="play-btn" aria-label="Play">▶</button>
+            <button class="cbtn" id="back-btn" aria-label="Back 10 seconds">↺10</button>
+            <button class="cbtn" id="fwd-btn" aria-label="Forward 10 seconds">10↻</button>
+            <button class="cbtn" id="mute-btn" aria-label="Mute">🔊</button>
+            <span class="time"><span id="time-now">0:00</span> / <span id="time-total">0:00</span></span>
+            <span class="spacer"></span>
+            <span class="hd" id="hd-badge"></span>
+            <button class="cbtn" id="cc-btn" aria-label="Subtitles" aria-pressed="true">CC</button>
+            <button class="cbtn" id="gear-btn" aria-label="Settings">⚙</button>
+            <button class="cbtn" id="fs-btn" aria-label="Full screen">⛶</button>
+          </div>
+        </div>
       </div>
-      <button class="ctrl" id="cc-btn" aria-pressed="true">CC Subtitles</button>
-      <button class="ctrl" id="fs-btn" aria-label="Full screen">⛶</button>
+
+      <!-- ===== Demo only (watch.html?id=…&demo=1): network simulator and event log ===== -->
+      <section class="demo" id="demo" hidden>
+        <div class="demo-head"><strong>Demo mode</strong> · network simulator (not visible to users)</div>
+        <div class="net-buttons" id="net-buttons"></div>
+        <div class="log" id="log"></div>
+      </section>
+
+      <!-- ===== About the lesson ===== -->
+      <h1 class="video-title" id="title"></h1>
+      <div class="video-meta" id="meta"></div>
+      <div class="about">
+        <p id="description"></p>
+        <h3>In this video you will learn</h3>
+        <ul id="learn"></ul>
+      </div>
+
+      <!-- ===== Quick quiz ===== -->
+      <section class="quiz" id="quiz">
+        <h2>Check what you learned ✏️</h2>
+        <div id="quiz-questions"></div>
+        <p class="quiz-score" id="quiz-score"></p>
+      </section>
     </div>
 
-    <!-- Friendly message when the internet is slow (audio first) -->
-    <div class="friendly-note" id="note" hidden>🐢 The internet is slow, so the picture is simpler now. You can still hear everything!</div>
-
-    <!-- "How it works": shows how the video is compressed and sent -->
-    <section class="panel" id="panel">
-      <h2>⚙️ How it works</h2>
-      <p class="hint">Each video is stored in 3 compressed versions. The player downloads it in 4-second pieces
-         and picks the version that fits the network speed.</p>
-
-      <h3>Simulate a network</h3>
-      <div class="net-buttons" id="net-buttons"></div>
-
-      <h3>Right now</h3>
-      <div class="stats">
-        <div class="stat"><div class="k">Quality</div><div class="v" id="s-quality">—</div></div>
-        <div class="stat"><div class="k">Bitrate (picture + sound)</div><div class="v" id="s-bitrate">—</div></div>
-        <div class="stat"><div class="k">Network speed (measured)</div><div class="v" id="s-bw">—</div></div>
-        <div class="stat"><div class="k">Buffer ahead</div><div class="v" id="s-buffer">—</div></div>
-        <div class="stat"><div class="k">Start-up time</div><div class="v" id="s-startup">—</div></div>
-        <div class="stat"><div class="k">Stalls (rebuffering)</div><div class="v" id="s-stalls">0</div></div>
-        <div class="stat"><div class="k">Quality switches</div><div class="v" id="s-switches">0</div></div>
-        <div class="stat"><div class="k">Data downloaded</div><div class="v" id="s-data">0 MB</div></div>
-      </div>
-
-      <h3>The 3 versions (H.264 video + AAC audio)</h3>
-      <div class="ladder" id="ladder"></div>
-      <div class="audio-note">🔊 Audio is AAC at 64 kbit/s in every version, so the voice never gets worse.</div>
-
-      <h3>Quality over time</h3>
-      <canvas id="chart" width="1100" height="120"></canvas>
-
-      <h3>What the player is doing</h3>
-      <div class="log" id="log"></div>
-    </section>
+    <!-- ===== Up next ===== -->
+    <aside class="up-next">
+      <h2>Up next</h2>
+      <div id="next-list"></div>
+    </aside>
   </main>
 
-  <footer>Student prototype · test videos only</footer>
-
-  <!-- hls.js: an open-source library that plays HLS adaptive streams in the browser -->
+  <!-- hls.js: open-source library that plays HLS adaptive streams in the browser -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
   <script src="js/catalog.js"></script>
   <script src="js/settings.js"></script>
+  <script src="js/layout.js"></script>
   <script src="js/player.js"></script>
+  <script src="js/lesson-page.js"></script>
 </body>
 </html>

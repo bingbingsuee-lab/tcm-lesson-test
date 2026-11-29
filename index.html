@@ -3,36 +3,83 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Little Lessons</title>
+  <title>Little Lessons · Learn with videos</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header class="topbar">
-    <a class="logo" href="index.html"><span class="logo-mark">⭐</span> Little Lessons</a>
-    <a class="grownups-link" href="grown-ups.html">For grown-ups</a>
-  </header>
-
   <main>
-    <h1>Hi! Which grade are you in?</h1>
-    <p class="lead">Tap your grade to find your videos.</p>
-    <!-- The four grade cards are added here by the script below -->
-    <div class="grade-grid" id="grades"></div>
+    <!-- Featured video -->
+    <section class="hero" id="hero"></section>
+
+    <!-- Continue watching (only shows if the child started a video) -->
+    <section id="continue" hidden>
+      <h2>Continue watching</h2>
+      <div class="row" id="continue-row"></div>
+    </section>
+
+    <!-- Subjects -->
+    <section>
+      <h2>Subjects</h2>
+      <div class="subjects" id="subjects"></div>
+    </section>
+
+    <!-- One row of videos per subject -->
+    <div id="rows"></div>
   </main>
 
-  <footer>Student prototype · test videos only</footer>
-
   <script src="js/catalog.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/layout.js"></script>
   <script>
-    // Make one big card for each grade (FR1: browse by grade)
-    const box = document.getElementById("grades");
-    for (const g of GRADES) {
-      const card = document.createElement("a");
-      card.className = "grade-card bg-" + g.color;
-      card.href = "grade.html?grade=" + g.number;
-      card.innerHTML =
-        '<span class="emoji">' + g.emoji + '</span>' +
-        '<div><div class="label">Grade</div><div class="number">' + g.number + '</div></div>';
-      box.appendChild(card);
+    renderHeader();
+    renderFooter();
+    const lessons = lessonsForYear();
+
+    // Featured: the first lesson for this year
+    const hero = lessons[0] || LESSONS[0];
+    const heroSubject = subjectById(hero.subject);
+    document.getElementById("hero").innerHTML =
+      '<a class="hero-media" href="watch.html?id=' + hero.id + '">' +
+        '<img src="' + lessonFolder(hero) + 'thumb.jpg" alt="">' +
+        '<span class="hero-play">▶</span>' +
+      '</a>' +
+      '<div class="hero-text">' +
+        '<span class="tag" style="background:' + heroSubject.color + '">' + heroSubject.name + ' · Year ' + hero.year + '</span>' +
+        '<h1>' + hero.title + '</h1>' +
+        '<p>' + hero.description + '</p>' +
+        '<a class="btn" href="watch.html?id=' + hero.id + '">▶ Watch now</a>' +
+      '</div>';
+
+    // Continue watching (FR2)
+    const started = LESSONS.filter(l => loadProgress(l.id));
+    if (started.length) {
+      document.getElementById("continue").hidden = false;
+      started.forEach(l => document.getElementById("continue-row").appendChild(lessonCard(l)));
+    }
+
+    // Subject tiles (FR1)
+    for (const s of SUBJECTS) {
+      const count = lessons.filter(l => l.subject === s.id).length;
+      const tile = document.createElement("a");
+      tile.className = "subject";
+      tile.href = "subject.html?s=" + s.id;
+      tile.style.setProperty("--c", s.color);
+      tile.innerHTML = '<span class="subject-icon">' + s.icon + '</span><span class="subject-name">' + s.name +
+        '</span><span class="subject-count">' + count + ' video' + (count === 1 ? '' : 's') + '</span>';
+      document.getElementById("subjects").appendChild(tile);
+    }
+
+    // Rows of videos, one per subject that has videos
+    for (const s of SUBJECTS) {
+      const list = lessons.filter(l => l.subject === s.id);
+      if (!list.length) continue;
+      const section = document.createElement("section");
+      section.innerHTML = '<h2><a href="subject.html?s=' + s.id + '">' + s.icon + ' ' + s.name + ' <span class="more">See all ›</span></a></h2>';
+      const row = document.createElement("div");
+      row.className = "row";
+      list.forEach(l => row.appendChild(lessonCard(l)));
+      section.appendChild(row);
+      document.getElementById("rows").appendChild(section);
     }
   </script>
 </body>
